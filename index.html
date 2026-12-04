@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08172e">
+<title>ChatAI Student Assistant</title>
+<style>
+:root{--bg:#071326;--panel:#0d1d36;--panel2:#102440;--line:#1e3657;--text:#eef5ff;--muted:#9eb0c9;--blue:#4d9cff;--blue2:#2474df;--user:#173c68;--good:#38c995;--shadow:0 18px 50px #0005}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#15345b 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;min-height:100vh}
+button,textarea{font:inherit}button{cursor:pointer}.app{max-width:1440px;margin:auto;min-height:100vh;display:grid;grid-template-columns:280px 1fr;padding:18px;gap:18px}
+.sidebar,.main{border:1px solid var(--line);background:#0a1930eF;border-radius:22px;box-shadow:var(--shadow);min-height:calc(100vh - 36px)}
+.sidebar{padding:20px;display:flex;flex-direction:column;gap:22px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#65b5ff,#2864d9);display:grid;place-items:center;font-weight:900;font-size:19px;box-shadow:0 8px 25px #2778dd55}.brand strong{display:block;font-size:15px;letter-spacing:.1px}.brand small{color:var(--muted);font-size:11px}
+.newchat{border:1px solid #3c75b7;background:linear-gradient(120deg,#17477c,#12315a);color:white;padding:12px 14px;border-radius:12px;text-align:left;font-weight:650}.newchat:hover{filter:brightness(1.12)}.side-label{font-size:10px;letter-spacing:1.5px;color:#7189a9;font-weight:800;margin-bottom:-12px}.side-note{font-size:12px;color:var(--muted);padding:14px;background:#102440;border:1px solid var(--line);border-radius:12px}.side-note b{color:#dceaff;display:block;margin-bottom:5px}.side-bottom{margin-top:auto;color:#7489a7;font-size:11px}
+.main{display:flex;flex-direction:column;overflow:hidden;position:relative}.topbar{padding:18px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.top-title{font-weight:750;font-size:15px}.status{display:flex;align-items:center;gap:7px;color:#a9bdd7;font-size:12px}.dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 12px #38c99599}.top-actions{display:flex;align-items:center;gap:8px}.iconbtn{background:#102440;border:1px solid var(--line);color:#c8d9ef;border-radius:10px;padding:8px 11px;font-size:12px}.chat-area{flex:1;overflow-y:auto;padding:30px clamp(16px,5vw,76px) 20px;scroll-behavior:smooth}.welcome{max-width:760px;margin:8vh auto 0;text-align:center}.welcome-icon{width:66px;height:66px;margin:0 auto 18px;border-radius:22px;display:grid;place-items:center;background:linear-gradient(145deg,#1b4d82,#122c51);border:1px solid #38669a;font-size:28px}.welcome h1{font-size:clamp(27px,4vw,38px);letter-spacing:-1px;margin:0 0 10px}.welcome p{color:var(--muted);margin:0 auto 26px;max-width:550px}.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left}.suggestion{background:#0e203a;border:1px solid var(--line);border-radius:13px;padding:13px 15px;color:#dce9fb;text-align:left}.suggestion:hover{border-color:#4b8fd5;background:#122b4b}.suggestion b{display:block;font-size:13px}.suggestion span{color:var(--muted);font-size:11px}
+.message{display:flex;gap:12px;max-width:850px;margin:0 auto 25px;align-items:flex-start}.avatar{flex:0 0 32px;height:32px;border-radius:11px;background:#163b65;display:grid;place-items:center;font-size:12px;font-weight:800;color:#d8ebff}.message.user .avatar{background:#315a88}.bubble{min-width:0;max-width:100%;padding:13px 16px;border-radius:4px 15px 15px 15px;background:#0e2039;border:1px solid #1d3555;color:#e6effb;overflow-wrap:anywhere}.message.user .bubble{background:var(--user);border-color:#285483;border-radius:15px 4px 15px 15px}.bubble p{margin:0 0 10px}.bubble p:last-child{margin-bottom:0}.bubble h1,.bubble h2,.bubble h3{margin:15px 0 8px;line-height:1.3}.bubble ul,.bubble ol{padding-left:22px}.bubble pre{white-space:pre-wrap;overflow:auto;background:#061122;padding:12px;border-radius:9px}.bubble code{background:#07172a;padding:2px 5px;border-radius:5px}.message-meta{font-size:10px;color:#8198b7;margin:5px 0 0 2px}.sources{margin-top:13px;padding-top:10px;border-top:1px solid #294361}.sources-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#92a9c7;margin-bottom:7px;font-weight:800}.source-link{display:inline-block;margin:3px 5px 2px 0;padding:5px 8px;border:1px solid #315276;border-radius:8px;color:#a9d1ff;text-decoration:none;font-size:11px;max-width:100%;overflow-wrap:anywhere}.source-link:hover{background:#18375b}.message-tools{display:flex;gap:6px;margin-top:8px}.message-tools button{background:transparent;border:0;color:#8ea6c5;font-size:11px;padding:3px 5px}.message-tools button:hover{color:white}
+.typing{display:flex;gap:5px;padding:7px}.typing i{width:6px;height:6px;border-radius:50%;background:#91bff0;animation:pulse 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}@keyframes pulse{0%,70%,100%{opacity:.35;transform:translateY(0)}35%{opacity:1;transform:translateY(-4px)}}
+.composer-wrap{padding:12px clamp(14px,5vw,76px) 20px;border-top:1px solid var(--line);background:#09182c}.composer{max-width:850px;margin:auto;border:1px solid #294767;background:#0d203a;border-radius:17px;padding:10px 11px 8px;box-shadow:0 8px 25px #0003}.composer:focus-within{border-color:#4d9cff;box-shadow:0 0 0 3px #4d9cff20}.composer textarea{width:100%;resize:none;min-height:28px;max-height:150px;background:transparent;border:0;outline:0;color:white;padding:4px 5px;line-height:1.5}.composer textarea::placeholder{color:#7188a7}.composer-foot{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 0}.hint{font-size:10px;color:#748aa8}.send{border:0;border-radius:10px;background:linear-gradient(135deg,#55a9ff,#2673dc);color:white;padding:9px 15px;font-weight:750}.send:disabled{opacity:.45;cursor:not-allowed}.disclaimer{max-width:850px;margin:8px auto 0;text-align:center;color:#7185a0;font-size:10px}.toast{position:absolute;top:70px;left:50%;transform:translateX(-50%);background:#18385d;border:1px solid #4778ad;border-radius:10px;padding:9px 14px;font-size:12px;display:none;z-index:5}
+@media(max-width:800px){.app{display:block;padding:0}.sidebar{display:none}.main{min-height:100vh;border:0;border-radius:0}.topbar{padding:14px 16px}.chat-area{padding:22px 15px}.welcome{margin-top:8vh}.suggestions{grid-template-columns:1fr}.composer-wrap{padding:10px 12px 14px}.top-title{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">C</div><div><strong>ChatAI Student Assistant</strong><small>LEARN • EXPLORE • UNDERSTAND</small></div></div>
+    <button class="newchat" id="newChat">＋ &nbsp; New conversation</button>
+    <div class="side-label">YOUR AI STUDY PARTNER</div>
+    <div class="side-note"><b>Clear explanations</b>Understand difficult lessons with step-by-step guidance and examples.</div>
+    <div class="side-note"><b>Web-grounded answers</b>When useful, Gemini can use Google Search to find current information and provide source links.</div>
+    <div class="side-note"><b>Study responsibly</b>Use answers to learn, check your work, and build your own understanding.</div>
+    <div class="side-bottom">Powered by Google Gemini · Student learning assistant</div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div><div class="top-title">ChatAI Student Assistant</div><div class="status"><span class="dot"></span> AI assistant ready</div></div>
+      <div class="top-actions"><button class="iconbtn" id="clearChat" title="Clear conversation">Clear chat</button></div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <section class="chat-area" id="chatArea" aria-live="polite">
+      <div class="welcome" id="welcome">
+        <div class="welcome-icon">✦</div>
+        <h1>What would you like to learn today?</h1>
+        <p>Ask a question, explore a topic, or get help understanding your school lessons. I’ll explain concepts clearly and step by step.</p>
+        <div class="suggestions">
+          <button class="suggestion" data-prompt="Explain photosynthesis in simple words, with an example."><b>🌱 Explain a lesson</b><span>Make a difficult topic easier to understand</span></button>
+          <button class="suggestion" data-prompt="Help me solve this math problem step by step: "><b>➗ Solve a math problem</b><span>Learn the process, not just the answer</span></button>
+          <button class="suggestion" data-prompt="Help me create an outline for a school research project about "><b>📚 Research assistance</b><span>Organize ideas and find useful sources</span></button>
+          <button class="suggestion" data-prompt="Give me a short practice quiz about "><b>📝 Practice for a quiz</b><span>Review a subject with practice questions</span></button>
+        </div>
+      </div>
+    </section>
+    <div class="composer-wrap">
+      <div class="composer">
+        <textarea id="prompt" rows="1" placeholder="Message ChatAI… (Shift + Enter for a new line)" aria-label="Your question"></textarea>
+        <div class="composer-foot"><span class="hint">Enter to send · Shift + Enter for new line</span><button class="send" id="sendBtn" disabled>Send&nbsp; ↑</button></div>
+      </div>
+      <div class="disclaimer">AI can make mistakes. Verify important school, health, safety, and current-event information with reliable sources.</div>
+    </div>
+  </main>
+</div>
+<script>
+const chatArea=document.getElementById('chatArea'),welcome=document.getElementById('welcome'),promptBox=document.getElementById('prompt'),sendBtn=document.getElementById('sendBtn');
+let history=[],busy=false;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.display='none',2800)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function formatText(text){
+  // Small safe Markdown renderer: headings, lists, bold, inline code and paragraphs.
+  const lines=String(text||'').split(/\r?\n/);let out='',inList=false;
+  for(const line of lines){const s=line.trim();if(!s){if(inList){out+='</ul>';inList=false}continue}
+    if(/^[-*]\s+/.test(s)){if(!inList){out+='<ul>';inList=true}out+='<li>'+inline(s.replace(/^[-*]\s+/,''))+'</li>';continue}
+    if(inList){out+='</ul>';inList=false}
+    const h=s.match(/^(#{1,3})\s+(.*)$/);if(h){out+='<h'+h[1].length+'>'+inline(h[2])+'</h'+h[1].length+'>';continue}
+    out+='<p>'+inline(s)+'</p>';
+  }if(inList)out+='</ul>';return out;
+}
+function inline(s){return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>')}
+function addMessage(role,text,sources=[]){
+  if(welcome)welcome.remove();
+  const wrap=document.createElement('div');wrap.className='message '+role;
+  const avatar=role==='user'?'YOU':'AI';
+  let sourceHtml='';
+  if(sources.length){sourceHtml='<div class="sources"><div class="sources-title">Google Search sources</div>'+sources.map(x=>'<a class="source-link" href="'+esc(x.uri)+'" target="_blank" rel="noopener noreferrer">'+esc(x.title||x.uri)+'</a>').join('')+'</div>'}
+  wrap.innerHTML='<div class="avatar">'+avatar+'</div><div style="min-width:0;max-width:100%"><div class="bubble">'+(role==='user'?'<p>'+esc(text).replace(/\n/g,'<br>')+'</p>':formatText(text))+sourceHtml+'</div>'+(role==='assistant'?'<div class="message-tools"><button class="copy">Copy answer</button></div>':'')+'</div>';
+  if(role==='assistant'){wrap.querySelector('.copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(text);toast('Answer copied')}catch{toast('Copy is not available in this browser')}})}
+  chatArea.appendChild(wrap);chatArea.scrollTop=chatArea.scrollHeight;
+}
+function typing(show){const old=document.getElementById('typing');if(old)old.remove();if(show){const d=document.createElement('div');d.id='typing';d.className='message';d.innerHTML='<div class="avatar">AI</div><div class="bubble"><div class="typing"><i></i><i></i><i></i></div></div>';chatArea.appendChild(d);chatArea.scrollTop=chatArea.scrollHeight}}
+async function sendMessage(value){
+  const message=(value??promptBox.value).trim();if(!message||busy)return;
+  busy=true;sendBtn.disabled=true;promptBox.value='';resize();addMessage('user',message);history.push({role:'user',parts:[{text:message}]});typing(true);
+  try{
+    const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:history})});
+    const data=await response.json();if(!response.ok)throw new Error(data.error||'The assistant could not complete your request.');
+    typing(false);const answer=data.text||'I could not generate an answer. Please try again.';
+    addMessage('assistant',answer,data.sources||[]);history.push({role:'model',parts:[{text:answer}]});
+  }catch(err){typing(false);const msg=err.message||'Connection error';addMessage('assistant','**Sorry, something went wrong.**\n\n'+msg+'\n\nPlease check your connection and try again.');history.pop()}
+  finally{busy=false;sendBtn.disabled=!promptBox.value.trim();promptBox.focus()}
+}
+function resize(){promptBox.style.height='auto';promptBox.style.height=Math.min(promptBox.scrollHeight,150)+'px';sendBtn.disabled=busy||!promptBox.value.trim()}
+promptBox.addEventListener('input',resize);
+promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}});
+sendBtn.addEventListener('click',()=>sendMessage());
+document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',()=>{promptBox.value=b.dataset.prompt;resize();promptBox.focus()}));
+function reset(){history=[];chatArea.innerHTML='';chatArea.appendChild(welcomeTemplate());toast('Conversation cleared')}
+function welcomeTemplate(){const d=document.createElement('div');d.className='welcome';d.id='welcome';d.innerHTML='<div class="welcome-icon">✦</div><h1>What would you like to learn today?</h1><p>Ask a question, explore a topic, or get help understanding your school lessons. I’ll explain concepts clearly and step by step.</p><div class="suggestions"><button class="suggestion" data-prompt="Explain photosynthesis in simple words, with an example."><b>🌱 Explain a lesson</b><span>Make a difficult topic easier to understand</span></button><button class="suggestion" data-prompt="Help me solve this math problem step by step: "><b>➗ Solve a math problem</b><span>Learn the process, not just the answer</span></button><button class="suggestion" data-prompt="Help me create an outline for a school research project about "><b>📚 Research assistance</b><span>Organize ideas and find useful sources</span></button><button class="suggestion" data-prompt="Give me a short practice quiz about "><b>📝 Practice for a quiz</b><span>Review a subject with practice questions</span></button></div>';d.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',()=>{promptBox.value=b.dataset.prompt;resize();promptBox.focus()}));return d}
+document.getElementById('newChat').addEventListener('click',reset);document.getElementById('clearChat').addEventListener('click',reset);
+</script>
+</body>
+</html>
