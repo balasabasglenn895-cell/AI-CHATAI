@@ -13,7 +13,7 @@ if (!API_KEY) {
   process.exit(1);
 }
 
-const ai = new GoogleGenAI({ apiKey: API_KEY });
+const ai = new GoogleGenAI({ apiKey: AQ.Ab8RN6JnH2Tr4PfvuhTdibrtrLnvMTPU47zbxir88yNHB1DSlw });
 
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: "100kb" }));
