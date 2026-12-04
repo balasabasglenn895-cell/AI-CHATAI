@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071a36">
+<title>ChatAI Student Assistant</title>
+<style>
+:root{--bg:#071326;--panel:#0d2140;--panel2:#10294d;--line:#1d3b63;--blue:#3478f6;--cyan:#5bc8f5;--text:#edf4ff;--muted:#9bb0ce}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#12315a 0,transparent 36%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;min-height:100vh}
+.app{max-width:1050px;height:100dvh;min-height:560px;margin:auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#0b1d38dd;border:1px solid var(--line);border-radius:18px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#3478f6,#38bde8);font-size:22px;font-weight:800;box-shadow:0 8px 24px #1767d655}
+h1{font-size:17px;margin:0;letter-spacing:.2px}.sub{font-size:12px;color:var(--muted);margin-top:3px}.status{font-size:11px;color:#8ee4bd;background:#123d39;padding:7px 10px;border-radius:30px}
+main{flex:1;min-height:0;display:flex;flex-direction:column;background:#091a32eF;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 18px 55px #0005}
+.topline{padding:13px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
+#chat{flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:17px;scroll-behavior:smooth}
+.welcome{margin:auto;text-align:center;max-width:560px;padding:18px}.welcomeIcon{font-size:42px;margin-bottom:12px}.welcome h2{font-size:25px;margin:0 0 8px}.welcome p{color:var(--muted);line-height:1.6;margin:0 0 20px}
+.suggestions{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}.suggestions button,.toolbtn{border:1px solid #31527d;background:#10294a;color:#dceaff;border-radius:12px;padding:10px 13px;cursor:pointer;font-size:12px}.suggestions button:hover,.toolbtn:hover{background:#173963;border-color:#4a8df8}
+.msg{display:flex;gap:10px;max-width:88%;align-items:flex-start}.msg.user{align-self:flex-end;flex-direction:row-reverse}.avatar{flex:0 0 32px;width:32px;height:32px;border-radius:11px;background:#173b68;display:grid;place-items:center;font-size:14px}.user .avatar{background:#245fce}
+.bubble{padding:12px 15px;border-radius:5px 16px 16px 16px;background:#10294a;border:1px solid #1d3d67;line-height:1.55;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.user .bubble{background:#1c56b3;border-color:#3678dc;border-radius:16px 5px 16px 16px}
+.bubble strong{color:#fff}.bubble ul{margin:8px 0;padding-left:20px}.bubble code{background:#071a32;padding:2px 5px;border-radius:5px}
+.composer{padding:14px 16px 16px;border-top:1px solid var(--line);background:#0b1d38}.inputrow{display:flex;gap:10px;align-items:flex-end}.inputrow textarea{flex:1;resize:none;max-height:130px;min-height:48px;background:#07172d;border:1px solid #29496f;border-radius:14px;padding:13px 14px;color:var(--text);font:inherit;font-size:14px;outline:none}.inputrow textarea:focus{border-color:#4b91ff;box-shadow:0 0 0 3px #3478f622}.send{height:48px;min-width:52px;border:0;border-radius:14px;background:linear-gradient(135deg,#3478f6,#2da9e5);color:white;font-size:19px;cursor:pointer}.send:disabled{opacity:.45;cursor:not-allowed}.hint{font-size:11px;color:#8299b9;margin:9px 3px 0;display:flex;justify-content:space-between;gap:10px}
+@media(max-width:600px){.app{padding:9px;gap:9px}.msg{max-width:96%}#chat{padding:14px}.welcome h2{font-size:21px}.status{font-size:10px}.topline{padding:11px 13px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="logo">✦</div><div><h1>ChatAI Student Assistant</h1><div class="sub">Your learning companion • Offline mode</div></div></div>
+ <div class="status">● Ready to help</div>
+</header>
+<main>
+ <div class="topline"><span>STUDENT CHAT</span><button class="toolbtn" id="clearBtn" type="button">＋ New chat</button></div>
+ <section id="chat" aria-live="polite">
+  <div class="welcome" id="welcome">
+   <div class="welcomeIcon">🎓</div><h2>What would you like to learn today?</h2>
+   <p>Ask a school question, get a simple explanation, practice a topic, or prepare for a quiz. I'm here to help you understand.</p>
+   <div class="suggestions">
+    <button data-prompt="Explain photosynthesis in simple words.">🌱 Explain a lesson</button>
+    <button data-prompt="Help me solve a math problem: 25 × 16">➗ Math help</button>
+    <button data-prompt="Make a 5-question quiz about the solar system.">📝 Make a quiz</button>
+    <button data-prompt="Give me a simple outline for an essay about education.">✍️ Essay outline</button>
+   </div>
+  </div>
+ </section>
+ <div class="composer">
+  <div class="inputrow"><textarea id="prompt" rows="1" placeholder="Type your school question here..." aria-label="Your message"></textarea><button class="send" id="sendBtn" aria-label="Send message">➤</button></div>
+  <div class="hint"><span>Press Enter to send • Shift + Enter for a new line</span><span>Use answers as a guide and check your lessons.</span></div>
+ </div>
+</main>
+</div>
+<script>
+const chat=document.getElementById('chat'), input=document.getElementById('prompt'), sendBtn=document.getElementById('sendBtn'), welcome=document.getElementById('welcome');
+function addMessage(text,who){
+ if(welcome) welcome.remove();
+ const row=document.createElement('div');row.className='msg '+who;
+ const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=who==='user'?'You':'✦';
+ const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;
+ row.append(avatar,bubble);chat.append(row);chat.scrollTop=chat.scrollHeight;
+}
+function answer(q){
+ const s=q.toLowerCase().trim();
+ if(/^(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(s)) return "Hello, student! 👋 What subject or school topic can I help you with today?";
+ if(/\b(thank you|thanks)\b/.test(s)) return "You're welcome! Keep learning and don't be afraid to ask questions. 😊";
+ if(/\b(who are you|what are you|your name)\b/.test(s)) return "I'm ChatAI Student Assistant, a simple offline study helper. I can provide basic explanations, study tips, sample quizzes, and writing outlines. I don't connect to Google or an online AI service.";
+ if(/\b(photosynthesis|plants make food)\b/.test(s)) return "Photosynthesis is the process plants use to make their own food. They take in sunlight, water from the soil, and carbon dioxide from the air. Their leaves use these to make sugar (food) and release oxygen.\n\nRemember: sunlight + water + carbon dioxide → sugar + oxygen.";
+ if(/\b(solar system|planets)\b/.test(s)) return "The solar system is made up of the Sun and the objects that orbit it. The eight planets, in order from the Sun, are:\n1. Mercury\n2. Venus\n3. Earth\n4. Mars\n5. Jupiter\n6. Saturn\n7. Uranus\n8. Neptune\n\nA helpful memory tip: My Very Educated Mother Just Served Us Noodles.";
+ if(/\b(newton|gravity|force|motion)\b/.test(s)) return "Gravity is a force that pulls objects toward one another. On Earth, gravity pulls objects toward the ground. Newton's laws also help explain how forces affect an object's motion. Try connecting each law to an everyday example, such as pushing a cart or dropping a ball.";
+ if(/\b(fraction|fractions)\b/.test(s)) return "A fraction represents part of a whole. The top number is the numerator, and the bottom number is the denominator. Example: 3/4 means 3 parts out of 4 equal parts.\n\nTo add fractions with the same denominator, add the numerators and keep the denominator: 1/4 + 2/4 = 3/4.";
+ if(/\b(math|solve|calculate|what is \d|[0-9]+\s*[\+\-*\/x]\s*[0-9]+)/.test(s)){
+   const m=s.match(/(-?\d+(?:\.\d+)?)\s*([+\-*\/x×÷])\s*(-?\d+(?:\.\d+)?)/);
+   if(m){let a=Number(m[1]),b=Number(m[3]),op=m[2],r; if(op==='+')r=a+b;else if(op==='-')r=a-b;else if(['*','x','×'].includes(op))r=a*b;else if(b!==0)r=a/b;else return "Division by zero is undefined. Try a different divisor.";return `Let's solve it step by step:\n${a} ${op} ${b} = ${Number(r.toFixed(8))}\n\nThe answer is ${Number(r.toFixed(8))}. If your problem is more complicated, send the full question and I'll try to guide you.`;}
+   return "I can help with basic arithmetic. Send one operation at a time, such as 25 × 16, or paste the full math problem so we can work through it step by step.";
+ }
+ if(/\b(quiz|test me|reviewer|practice questions)\b/.test(s)){
+   const topic=(s.match(/about\s+(.+?)(?:[.!?]|$)/)||[])[1]||"general school knowledge";
+   return `Quick practice quiz: ${topic}\n\n1. What is the main idea of this topic?\n2. Define one important term related to it.\n3. Give one real-life example.\n4. What is one fact you should remember?\n5. Explain the topic in your own words.\n\nTry answering first. Send your answers and I can help you review them.`;
+ }
+ if(/\b(essay|outline|introduction|conclusion|paragraph)\b/.test(s)){
+   return "Here is a simple essay structure:\n\n1. Introduction – Introduce your topic and state your main idea.\n2. Body paragraph 1 – Explain your first supporting point and give an example.\n3. Body paragraph 2 – Add another supporting point or explanation.\n4. Conclusion – Summarize your main idea and leave the reader with a final thought.\n\nTip: Use your own experiences and words. Tell me your exact topic if you want a more focused outline.";
+ }
+ if(/\b(study tips|how to study|memorize|focus)\b/.test(s)) return "Try these study habits:\n1. Study in short sessions (25 minutes), then take a 5-minute break.\n2. Put your phone away when you need to focus.\n3. Explain the lesson aloud using your own words.\n4. Practice with questions instead of only rereading.\n5. Get enough sleep before an exam.\n\nChoose one small goal to finish today.";
+ if(/\b(translate|meaning of|define|what is|explain|why does|how does)\b/.test(s)) return "I can help explain school topics, but this offline version has limited built-in knowledge. Try asking with the subject and topic (for example, “Explain the water cycle in simple words”), or include the lesson text so I can help organize and clarify it.";
+ return "Thanks for your question! I'm an offline study helper, so my built-in knowledge and responses are limited. I can help with basic arithmetic, common school topics, study tips, quiz templates, and essay outlines. For a more accurate answer, include your subject, grade level, and the lesson or instructions from your teacher.";
+}
+function send(){
+ const q=input.value.trim();if(!q)return;
+ addMessage(q,'user');input.value='';input.style.height='auto';sendBtn.disabled=true;
+ setTimeout(()=>{addMessage(answer(q),'bot');sendBtn.disabled=false;input.focus();},350);
+}
+sendBtn.addEventListener('click',send);
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});
+input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,130)+'px';});
+document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.prompt;send();}));
+document.getElementById('clearBtn').addEventListener('click',()=>{chat.innerHTML='';chat.append(welcome);input.value='';input.focus();});
+</script>
+</body>
+</html>
